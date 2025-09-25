@@ -1,0 +1,27 @@
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: mcp-puppeteer
+  labels:
+    app: mcp-puppeteer
+    component: build
+spec:
+  output:
+    to:
+      kind: ImageStreamTag
+      name: mcp-puppeteer:latest
+  source:
+    type: Binary
+    binary: {}
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Containerfile.chromium-binary
+      env:
+      - name: NODE_ENV
+        value: production
+  triggers:
+  - type: ConfigChange
+  runPolicy: Serial
+  successfulBuildsHistoryLimit: 5
+  failedBuildsHistoryLimit: 5

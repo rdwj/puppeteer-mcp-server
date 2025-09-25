@@ -1,0 +1,19 @@
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: mcp-puppeteer
+  labels:
+    app: mcp-puppeteer
+    component: image
+spec:
+  lookupPolicy:
+    local: true
+  tags:
+  - name: latest
+    from:
+      kind: DockerImage
+      name: image-registry.openshift-image-registry.svc:5000/cyber-game-traffic/mcp-puppeteer:latest
+    importPolicy:
+      scheduled: false
+    referencePolicy:
+      type: Local

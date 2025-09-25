@@ -1,0 +1,61 @@
+# Traffic Pattern: Office Worker
+# Typical corporate user during business hours
+
+persona: office_worker
+description: Corporate employee using web applications during work hours
+
+schedule:
+  active_hours:
+    start: "08:00"
+    end: "18:00"
+  peak_hours: [9, 11, 14, 16]
+  lunch_break:
+    start: "12:00"
+    end: "13:00"
+    activity_reduction: 0.3
+
+urls:
+  frequent:  # Visit every 5-10 minutes
+    - https://outlook.office365.com
+    - https://outlook.office.com
+    - https://teams.microsoft.com
+    - https://sharepoint.com
+    - https://mail.google.com
+    - https://calendar.google.com
+    - https://drive.google.com
+    - https://slack.com
+
+  occasional:  # Visit every 30-60 minutes
+    - https://www.linkedin.com
+    - https://news.google.com
+    - https://www.cnn.com
+    - https://www.bbc.com/news
+    - https://www.wsj.com
+    - https://www.salesforce.com
+    - https://app.asana.com
+    - https://www.atlassian.com/software/jira
+
+  rare:  # Visit 1-2 times per day
+    - https://www.youtube.com
+    - https://www.facebook.com
+    - https://twitter.com
+    - https://www.amazon.com
+    - https://www.weather.com
+    - https://maps.google.com
+
+behavior:
+  min_delay: 10                    # Minimum seconds between actions
+  max_delay: 60                    # Maximum seconds between actions
+  avg_session_duration: 480        # 8 minutes average per site
+  avg_pages_per_session: 12        # Pages viewed per session
+
+  # Action probabilities
+  scroll_probability: 0.8          # High scrolling for reading
+  click_probability: 0.4           # Moderate clicking
+  form_fill_probability: 0.2       # Some form interactions
+  tab_switch_probability: 0.6      # Frequently switch tabs
+
+  # Realistic patterns
+  typing_speed: 50                 # Words per minute
+  mouse_movement: true              # Simulate mouse movements
+  read_time_per_page: 45           # Average seconds reading

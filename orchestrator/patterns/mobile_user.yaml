@@ -1,0 +1,75 @@
+# Traffic Pattern: Mobile User
+# Mobile device user with different browsing patterns
+
+persona: mobile_user
+description: User browsing on mobile device with touch interactions
+
+schedule:
+  active_hours:
+    start: "06:00"
+    end: "23:59"
+  peak_hours: [7, 8, 12, 13, 18, 19, 20, 21, 22]  # Commute and evening
+
+urls:
+  frequent:  # Visit every 5-15 minutes
+    - https://m.facebook.com
+    - https://www.instagram.com
+    - https://mobile.twitter.com
+    - https://www.tiktok.com
+    - https://m.youtube.com
+    - https://www.snapchat.com
+    - https://www.whatsapp.com/web
+    - https://www.messenger.com
+    - https://reddit.com/.compact
+
+  occasional:  # Visit every 30-60 minutes
+    - https://www.google.com
+    - https://maps.google.com
+    - https://www.uber.com
+    - https://www.lyft.com
+    - https://www.doordash.com
+    - https://www.seamless.com
+    - https://m.cnn.com
+    - https://m.espn.com
+    - https://www.weather.com/weather
+    - https://m.amazon.com
+    - https://m.ebay.com
+    - https://open.spotify.com
+
+  rare:  # Visit 1-2 times per day
+    - https://www.netflix.com
+    - https://www.hulu.com
+    - https://www.airbnb.com
+    - https://www.booking.com
+    - https://www.expedia.com
+    - https://mobile.walmart.com
+    - https://m.target.com
+    - https://www.webmd.com
+
+behavior:
+  min_delay: 3                     # Quick mobile interactions
+  max_delay: 60                    # Shorter sessions on mobile
+  avg_session_duration: 180        # 3 minutes average
+  avg_pages_per_session: 5         # Fewer pages on mobile
+
+  # Action probabilities
+  scroll_probability: 0.9          # Heavy vertical scrolling
+  click_probability: 0.6           # Touch interactions
+  form_fill_probability: 0.02      # Difficult on mobile
+  tab_switch_probability: 0.2      # Less multi-tab on mobile
+
+  # Mobile-specific patterns
+  swipe_probability: 0.8           # Swipe gestures
+  pinch_zoom_probability: 0.3      # Zoom in/out
+  portrait_mode: 0.9               # Mostly portrait orientation
+  app_switch_simulation: 0.4       # Simulate app switching
+  location_services: 0.6           # Location-based browsing
+
+  # Touch interactions
+  tap_delay: 300                   # Milliseconds between taps
+  double_tap_probability: 0.1      # Double tap to zoom
+  long_press_probability: 0.05     # Context menus
+
+  # Network behavior
+  slow_connection_simulation: 0.2  # Simulate slower mobile network
+  data_saver_mode: 0.3            # Reduced quality preferences

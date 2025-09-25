@@ -1,0 +1,71 @@
+# Use Red Hat UBI9 Node.js base image
+FROM registry.redhat.io/ubi9/nodejs-18:latest
+
+# Switch to root for system package installation
+USER root
+
+# Enable EPEL repository for Chromium
+RUN dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm \
+    && dnf config-manager --set-enabled epel \
+    && dnf update -y
+
+# Install Chromium and dependencies from EPEL
+RUN dnf install -y \
+    chromium \
+    nss \
+    atk \
+    cups-libs \
+    libdrm \
+    libXcomposite \
+    libXdamage \
+    libXrandr \
+    mesa-libgbm \
+    pango \
+    alsa-lib \
+    gtk3 \
+    && dnf clean all \
+    && rm -rf /var/cache/dnf
+
+# Create app directory with proper permissions
+WORKDIR /app
+
+# Copy application files
+COPY dist ./dist
+COPY node_modules ./node_modules
+COPY package*.json ./
+
+# Create logs directory with proper permissions
+RUN mkdir -p /app/logs && \
+    chown -R 1001:0 /app && \
+    chmod -R 775 /app
+
+# Create Chrome user data directory
+RUN mkdir -p /tmp/chrome-user-data && \
+    chown -R 1001:0 /tmp/chrome-user-data && \
+    chmod -R 775 /tmp/chrome-user-data
+
+# Create a simple startup script
+RUN echo '#!/bin/bash' > /app/start-simple.sh && \
+    echo 'export MCP_TRANSPORT=http' >> /app/start-simple.sh && \
+    echo 'export MCP_PORT=8080' >> /app/start-simple.sh && \
+    echo 'export PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser' >> /app/start-simple.sh && \
+    echo 'export PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true' >> /app/start-simple.sh && \
+    echo 'node /app/dist/index.js' >> /app/start-simple.sh && \
+    chmod +x /app/start-simple.sh
+
+# Switch to non-root user
+USER 1001
+
+# Expose ports
+EXPOSE 8080 9222
+
+# Set environment variables
+ENV NODE_ENV=production \
+    MCP_TRANSPORT=http \
+    MCP_PORT=8080 \
+    CHROME_MODE=local \
+    PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+
+# Run the simple startup script
+CMD ["/app/start-simple.sh"]

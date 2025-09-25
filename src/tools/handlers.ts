@@ -1,11 +1,12 @@
 import { CallToolResult, TextContent, ImageContent } from "@modelcontextprotocol/sdk/types.js";
 import { logger } from "../config/logger.js";
 import { BrowserState } from "../types/global.js";
-import { 
-  ensureBrowser, 
-  getDebuggerWebSocketUrl, 
+import {
+  ensureBrowser,
+  getDebuggerWebSocketUrl,
   connectToExistingBrowser,
-  getCurrentPage 
+  getCurrentPage,
+  rotateUserAgent
 } from "../browser/connection.js";
 import { notifyConsoleUpdate, notifyScreenshotUpdate } from "../resources/handlers.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -267,6 +268,29 @@ export async function handleToolCall(
           content: [{
             type: "text",
             text: `Script execution failed: ${error instanceof Error ? error.message : String(error)}\n\nPossible causes:\n- Syntax error in script\n- Execution timeout\n- Browser security restrictions\n- Serialization issues with complex objects`,
+          }],
+          isError: true,
+        };
+      }
+
+    case "puppeteer_rotate_user_agent":
+      try {
+        await rotateUserAgent();
+        const { getCurrentUserAgentProfile } = await import('../browser/connection.js');
+        const profile = getCurrentUserAgentProfile();
+
+        return {
+          content: [{
+            type: "text",
+            text: `User agent rotated successfully\nNew profile: ${profile?.name}\nDevice type: ${profile?.deviceType}`,
+          }],
+          isError: false,
+        };
+      } catch (error) {
+        return {
+          content: [{
+            type: "text",
+            text: `Failed to rotate user agent: ${(error as Error).message}`,
           }],
           isError: true,
         };

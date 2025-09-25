@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mcp-puppeteer
+  labels:
+    app: mcp-puppeteer
+    component: application
+spec:
+  replicas: 3
+  serviceName: mcp-puppeteer-headless
+  selector:
+    matchLabels:
+      app: mcp-puppeteer
+  template:
+    metadata:
+      labels:
+        app: mcp-puppeteer
+    spec:
+      containers:
+      - name: mcp-puppeteer
+        image: image-registry.openshift-image-registry.svc:5000/cyber-game-traffic/mcp-puppeteer:latest
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        - containerPort: 9222
+          name: debug
+          protocol: TCP
+        env:
+        - name: MCP_TRANSPORT
+          value: "http"
+        - name: MCP_PORT
+          value: "8080"
+        - name: NODE_ENV
+          value: "production"
+        - name: CHROME_MODE
+          value: "local"
+        - name: PUPPETEER_SKIP_CHROMIUM_DOWNLOAD
+          value: "true"
+        - name: PUPPETEER_EXECUTABLE_PATH
+          value: "/opt/chromium/chrome"
+        - name: TRAFFIC_PERSONA
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 5
+        volumeMounts:
+        - name: chrome-data
+          mountPath: /tmp/chrome-user-data
+  volumeClaimTemplates:
+  - metadata:
+      name: chrome-data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 1Gi

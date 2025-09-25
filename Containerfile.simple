@@ -1,0 +1,62 @@
+# Use Red Hat UBI9 Node.js base image
+FROM registry.redhat.io/ubi9/nodejs-18:latest
+
+# Switch to root for system package installation
+USER root
+
+# Install Chromium and required dependencies for Puppeteer
+RUN dnf install -y \
+    chromium \
+    chromium-headless \
+    nss \
+    atk \
+    at-spi2-atk \
+    cups-libs \
+    libdrm \
+    libXcomposite \
+    libXdamage \
+    libXrandr \
+    mesa-libgbm \
+    pango \
+    alsa-lib \
+    liberation-fonts \
+    fontconfig \
+    gtk3 \
+    && dnf clean all \
+    && rm -rf /var/cache/dnf
+
+# Create app directory with proper permissions
+WORKDIR /app
+
+# Copy everything as root first
+COPY . .
+
+# Install dependencies
+RUN npm install --production
+
+# Create logs directory with proper permissions
+RUN mkdir -p /app/logs && \
+    chown -R 1001:0 /app && \
+    chmod -R 775 /app
+
+# Create Chrome user data directory
+RUN mkdir -p /tmp/chrome-user-data && \
+    chown -R 1001:0 /tmp/chrome-user-data && \
+    chmod -R 775 /tmp/chrome-user-data
+
+# Switch to non-root user
+USER 1001
+
+# Expose ports
+EXPOSE 8080 9222
+
+# Set environment variables
+ENV NODE_ENV=production \
+    MCP_TRANSPORT=http \
+    MCP_PORT=8080 \
+    CHROME_MODE=local \
+    PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
+
+# Run the startup script
+CMD ["/app/scripts/start.sh"]

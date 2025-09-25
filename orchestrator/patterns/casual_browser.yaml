@@ -1,0 +1,70 @@
+# Traffic Pattern: Casual Browser
+# General internet user for entertainment and information
+
+persona: casual_browser
+description: Casual user browsing for entertainment, news, and shopping
+
+schedule:
+  active_hours:
+    start: "07:00"
+    end: "23:00"
+  peak_hours: [8, 12, 19, 20, 21, 22]  # Morning, lunch, evening
+
+urls:
+  frequent:  # Visit every 10-20 minutes
+    - https://www.google.com
+    - https://www.youtube.com
+    - https://www.facebook.com
+    - https://www.instagram.com
+    - https://www.reddit.com
+    - https://www.amazon.com
+    - https://www.netflix.com
+    - https://twitter.com
+    - https://www.tiktok.com
+
+  occasional:  # Visit every 45-90 minutes
+    - https://www.cnn.com
+    - https://www.bbc.com
+    - https://www.nytimes.com
+    - https://www.espn.com
+    - https://www.weather.com
+    - https://www.ebay.com
+    - https://www.etsy.com
+    - https://www.pinterest.com
+    - https://www.spotify.com
+    - https://www.twitch.tv
+    - https://www.discord.com
+    - https://www.snapchat.com
+    - https://www.walmart.com
+    - https://www.target.com
+
+  rare:  # Visit 1-3 times per day
+    - https://www.airbnb.com
+    - https://www.uber.com
+    - https://www.doordash.com
+    - https://www.grubhub.com
+    - https://www.zillow.com
+    - https://www.indeed.com
+    - https://www.webmd.com
+    - https://www.wikipedia.org
+    - https://www.craigslist.org
+    - https://www.yelp.com
+
+behavior:
+  min_delay: 8                     # Moderate browsing speed
+  max_delay: 90                    # Sometimes long viewing
+  avg_session_duration: 420        # 7 minutes average
+  avg_pages_per_session: 8         # Moderate depth
+
+  # Action probabilities
+  scroll_probability: 0.7          # Normal scrolling
+  click_probability: 0.5           # Moderate clicking
+  form_fill_probability: 0.05      # Rare form filling
+  tab_switch_probability: 0.4      # Some multi-tabbing
+  video_watch_probability: 0.3     # Watch videos
+
+  # Casual patterns
+  social_media_engagement: 0.6     # Like, comment probability
+  shopping_cart_add: 0.1           # Add items to cart
+  search_frequency: 0.4            # Use search engines
+  bookmark_probability: 0.05       # Save favorites

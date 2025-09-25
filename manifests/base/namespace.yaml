@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cyber-game-traffic
+  labels:
+    app: mcp-puppeteer
+    purpose: traffic-generation

@@ -1,0 +1,43 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: cyber-game-traffic
+
+bases:
+  - ../../base
+
+replicas:
+  - name: mcp-browser-pool
+    count: 50
+
+patches:
+  - target:
+      kind: Deployment
+      name: mcp-browser-pool
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: "1.5Gi"
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: "3Gi"
+      - op: add
+        path: /spec/template/spec/affinity
+        value:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                  - key: app
+                    operator: In
+                    values:
+                    - mcp-browser
+                topologyKey: kubernetes.io/hostname
+
+commonLabels:
+  environment: production
+
+resources:
+  - ../../openshift/hpa.yaml

@@ -1,0 +1,68 @@
+# Traffic Pattern: Developer
+# Software developer browsing technical resources
+
+persona: developer
+description: Software engineer accessing development resources and documentation
+
+schedule:
+  active_hours:
+    start: "09:00"
+    end: "23:00"  # Developers work late
+  peak_hours: [10, 11, 14, 15, 16, 20, 21]
+
+urls:
+  frequent:  # Visit every 5-15 minutes
+    - https://github.com
+    - https://stackoverflow.com
+    - https://www.google.com
+    - https://developer.mozilla.org
+    - https://localhost:3000
+    - https://localhost:8080
+    - https://localhost:8000
+    - https://docs.python.org
+    - https://nodejs.org/docs
+    - https://code.visualstudio.com
+
+  occasional:  # Visit every 30-45 minutes
+    - https://medium.com
+    - https://dev.to
+    - https://news.ycombinator.com
+    - https://www.reddit.com/r/programming
+    - https://gitlab.com
+    - https://bitbucket.org
+    - https://hub.docker.com
+    - https://pypi.org
+    - https://www.npmjs.com
+    - https://crates.io
+    - https://mvnrepository.com
+    - https://aws.amazon.com/documentation
+    - https://cloud.google.com/docs
+    - https://docs.microsoft.com
+
+  rare:  # Visit 2-3 times per day
+    - https://www.youtube.com  # Tutorial videos
+    - https://twitter.com
+    - https://www.twitch.tv  # Live coding streams
+    - https://arxiv.org
+    - https://www.kaggle.com
+    - https://leetcode.com
+    - https://www.hackerrank.com
+
+behavior:
+  min_delay: 5                     # Quick navigation
+  max_delay: 120                   # Long reading sessions
+  avg_session_duration: 600        # 10 minutes (reading docs)
+  avg_pages_per_session: 20        # Many pages (browsing docs)
+
+  # Action probabilities
+  scroll_probability: 0.9          # Heavy scrolling through docs
+  click_probability: 0.6           # High clicking through links
+  form_fill_probability: 0.1       # Occasional searches
+  tab_switch_probability: 0.8      # Many tabs open
+  copy_paste_probability: 0.4      # Copying code snippets
+
+  # Developer-specific patterns
+  console_open_probability: 0.7    # DevTools often open
+  view_source_probability: 0.2     # Inspect source code
+  localhost_testing: true          # Test local apps
+  api_endpoint_testing: true       # Test API endpoints

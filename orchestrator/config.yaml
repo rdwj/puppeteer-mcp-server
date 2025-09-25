@@ -1,0 +1,83 @@
+# Orchestrator Configuration
+# For cyber game traffic generation
+
+# OpenShift connection settings
+openshift:
+  cluster: https://api.cluster.example.com
+  route: mcp-browser.apps.cluster.example.com
+  namespace: cyber-game-traffic
+  token: ${OPENSHIFT_TOKEN}  # Set via environment variable
+
+# Local development mode
+local_mode: true  # Set to false for production
+local_pods: 3     # Number of local test instances
+
+# Orchestrator settings
+orchestrator:
+  num_pods: 50                    # Number of pods to use in production
+  max_concurrent_requests: 100    # Maximum concurrent HTTP requests
+  default_timeout: 30              # Request timeout in seconds
+  retry_attempts: 3                # Number of retry attempts
+
+# Monitoring configuration
+monitoring:
+  dashboard_port: 8501            # Streamlit dashboard port
+  metrics_port: 9090              # Prometheus metrics port
+  log_level: INFO                 # Logging level
+
+# Traffic generation settings
+traffic:
+  persona_distribution:           # Weight distribution for personas
+    office_worker: 40
+    developer: 20
+    casual_browser: 30
+    mobile_user: 10
+
+  # Timing configuration
+  min_delay: 5                    # Minimum delay between requests (seconds)
+  max_delay: 30                   # Maximum delay between requests
+  burst_probability: 0.1          # Probability of burst traffic
+
+  # Session configuration
+  avg_session_duration: 600       # Average session duration (seconds)
+  max_session_duration: 1800      # Maximum session duration
+
+# Red team configuration
+red_team:
+  enabled: true
+  injection_windows:              # Time windows for red team activity
+    - start: "10:00"
+      end: "10:30"
+      probability: 0.8
+    - start: "14:00"
+      end: "14:30"
+      probability: 0.6
+    - start: "22:00"
+      end: "22:30"
+      probability: 0.4
+
+  # Target URLs for red team activity
+  targets:
+    - https://target.example.com/admin
+    - https://target.example.com/api/v1/users
+    - https://target.example.com/config
+    - https://target.example.com/backup
+    - https://target.example.com/.git
+    - https://target.example.com/wp-admin
+    - https://target.example.com/phpmyadmin
+
+  # Behavior during red team activity
+  stealth_mode: true              # Blend with normal traffic
+  request_rate_multiplier: 0.7    # Slower than normal to avoid detection
+
+# Performance tuning
+performance:
+  connection_pool_size: 100
+  keepalive_timeout: 30
+  dns_cache_ttl: 300
+
+# Error handling
+error_handling:
+  max_consecutive_errors: 10      # Stop pod if too many errors
+  error_backoff_seconds: 60       # Wait time after errors
+  alert_threshold: 0.1            # Alert if error rate exceeds 10%

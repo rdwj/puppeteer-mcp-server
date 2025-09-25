@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-browser-pool
+  labels:
+    app: mcp-browser
+    component: browser-automation
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: mcp-browser
+  template:
+    metadata:
+      labels:
+        app: mcp-browser
+        component: browser-automation
+    spec:
+      containers:
+      - name: mcp-browser
+        image: image-registry.openshift-image-registry.svc:5000/cyber-game-traffic/mcp-puppeteer:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: mcp
+          protocol: TCP
+        - containerPort: 9222
+          name: devtools
+          protocol: TCP
+        env:
+        - name: MCP_TRANSPORT
+          value: "http"
+        - name: MCP_PORT
+          value: "8080"
+        - name: CHROME_MODE
+          value: "local"
+        - name: NODE_ENV
+          value: "production"
+        - name: LOG_LEVEL
+          value: "info"
+        - name: TRAFFIC_PERSONA
+          value: "random"  # random, developer, office, casual, mobile
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: logs
+          mountPath: /app/logs
+        - name: chrome-data
+          mountPath: /tmp/chrome-user-data
+      volumes:
+      - name: logs
+        emptyDir: {}
+      - name: chrome-data
+        emptyDir: {}
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30

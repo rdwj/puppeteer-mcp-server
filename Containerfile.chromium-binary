@@ -1,0 +1,84 @@
+# Use Red Hat UBI9 Node.js base image
+FROM registry.redhat.io/ubi9/nodejs-18:latest
+
+# Switch to root for system package installation
+USER root
+
+# Install dependencies required for Chrome/Chromium
+RUN dnf install -y \
+    wget \
+    unzip \
+    nss \
+    atk \
+    at-spi2-atk \
+    cups-libs \
+    libdrm \
+    libXcomposite \
+    libXdamage \
+    libXrandr \
+    mesa-libgbm \
+    pango \
+    alsa-lib \
+    fontconfig \
+    gtk3 \
+    libxshmfence \
+    libgbm \
+    libXScrnSaver \
+    xorg-x11-fonts-Type1 \
+    xorg-x11-fonts-misc \
+    && dnf clean all \
+    && rm -rf /var/cache/dnf
+
+# Download and install Chromium from Puppeteer's known-good version
+# This uses the Chromium binary that Puppeteer would normally download
+RUN cd /tmp && \
+    wget -q https://storage.googleapis.com/chromium-browser-snapshots/Linux_x64/1108766/chrome-linux.zip && \
+    unzip chrome-linux.zip && \
+    mv chrome-linux /opt/chromium && \
+    rm chrome-linux.zip && \
+    ln -s /opt/chromium/chrome /usr/bin/chromium-browser && \
+    chmod +x /opt/chromium/chrome
+
+# Create app directory with proper permissions
+WORKDIR /app
+
+# Copy built files
+COPY dist ./dist
+COPY node_modules ./node_modules
+COPY package*.json ./
+
+# Create logs directory with proper permissions
+RUN mkdir -p /app/logs && \
+    chown -R 1001:0 /app && \
+    chmod -R 775 /app
+
+# Create Chrome user data directory
+RUN mkdir -p /tmp/chrome-user-data && \
+    chown -R 1001:0 /tmp/chrome-user-data && \
+    chmod -R 775 /tmp/chrome-user-data
+
+# Create startup script
+RUN echo '#!/bin/bash' > /app/start.sh && \
+    echo 'export MCP_TRANSPORT=http' >> /app/start.sh && \
+    echo 'export MCP_PORT=8080' >> /app/start.sh && \
+    echo 'export PUPPETEER_EXECUTABLE_PATH=/opt/chromium/chrome' >> /app/start.sh && \
+    echo 'export PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true' >> /app/start.sh && \
+    echo 'node /app/dist/index.js' >> /app/start.sh && \
+    chmod +x /app/start.sh
+
+# Switch to non-root user
+USER 1001
+
+# Expose ports
+EXPOSE 8080 9222
+
+# Set environment variables
+ENV NODE_ENV=production \
+    MCP_TRANSPORT=http \
+    MCP_PORT=8080 \
+    CHROME_MODE=local \
+    PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/opt/chromium/chrome
+
+# Run the startup script
+CMD ["/app/start.sh"]

@@ -102,4 +102,19 @@ export const TOOLS: Tool[] = [
       required: ["script"],
     },
   },
+  {
+    name: "puppeteer_rotate_user_agent",
+    description: "Rotate to a new user agent profile to avoid detection",
+    inputSchema: {
+      type: "object",
+      properties: {
+        persona: {
+          type: "string",
+          description: "Optional persona type: 'developer', 'office', 'casual', 'mobile', or 'random'",
+          enum: ["developer", "office", "casual", "mobile", "random"]
+        }
+      },
+      required: []
+    }
+  }
 ];
